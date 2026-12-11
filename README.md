@@ -40,3 +40,5 @@ Game Worker `clash-daemon` at `clash-daemon.balagan.live`, with service bindings
 
 ## Unified controls
 WASD move; J gun/spear; K arrow/axe; L lightning/crow; M myth/king; P potion; I shield; F fall back; Q quick turn; R dash; T jump; G toggles auto-run; Esc pauses/resumes. Hold J/K/L or left mouse for repeated attacks, subject to original cooldowns/ammunition. Legacy hotkeys are intercepted so they cannot trigger a second action. Navigation/status overlays hide during play and become available when paused.
+
+Current competition rows show no projected prize. Awarded tokens appear only after settlement and successful wallet credit. Escape offers Resume or Back to Clash Daemon main page; leaving records a quit and closes the authenticated session. Guest solo/HVM play creates no account achievement or token records.

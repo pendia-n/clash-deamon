@@ -1,9 +1,10 @@
 // One keyboard map for both original engines; capture prevents legacy key conflicts.
 let clashPaused=false,clashFireTimer=null,clashHeldWeapon=null;
-const clashPausePanel=document.createElement('section');clashPausePanel.id='clash-pause';clashPausePanel.hidden=true;clashPausePanel.innerHTML='<div><h2>Paused</h2><p>J · Gun / Spear &nbsp; K · Arrow / Axe &nbsp; L · Lightning / Crow<br>M · Myth / King &nbsp; WASD · Move<br>P · Potion &nbsp; I · Shield &nbsp; F · Fall back &nbsp; Q · Quick turn<br>R · Dash &nbsp; T · Jump &nbsp; G · Auto-run on/off</p><button id="clash-resume">Resume · Esc</button><a href="/">Choose setting</a><a href="/rankings/">Solo ranking</a><a href="https://balagan.live/">Balagan ↗</a></div>';document.body.append(clashPausePanel);
+const clashPausePanel=document.createElement('section');clashPausePanel.id='clash-pause';clashPausePanel.hidden=true;clashPausePanel.innerHTML='<div><h2>Paused</h2><p>J · Gun / Spear &nbsp; K · Arrow / Axe &nbsp; L · Lightning / Crow<br>M · Myth / King &nbsp; WASD · Move<br>P · Potion &nbsp; I · Shield &nbsp; F · Fall back &nbsp; Q · Quick turn<br>R · Dash &nbsp; T · Jump &nbsp; G · Auto-run on/off</p><button id="clash-resume">Resume · Esc</button><button id="clash-quit">Back to Clash Daemon main page</button></div>';document.body.append(clashPausePanel);
 function clashStopFire(){clearInterval(clashFireTimer);clashFireTimer=null;clashHeldWeapon=null;}
 function clashResetInput(){clashStopFire();for(const key of Object.keys(keys))keys[key]=false;move.x=move.y=0;}
 function clashSetPaused(value){if(!started)return;clashPaused=value;if(typeof paused!=='undefined')paused=value;clashPausePanel.hidden=!value;clashResetInput();if(value)document.exitPointerLock?.();}
+document.querySelector('#clash-quit').onclick=clashQuit;
 document.querySelector('#clash-resume').onclick=()=>clashSetPaused(false);
 let clashPauseButton=document.getElementById('pauseBtn');if(!clashPauseButton){clashPauseButton=document.createElement('button');clashPauseButton.id='pauseBtn';clashPauseButton.textContent='Pause · Esc';document.body.append(clashPauseButton)}clashPauseButton.onclick=()=>clashSetPaused(!clashPaused);
 const clashHints='Click scene to aim · WASD move · J gun/spear · K arrow/axe · L lightning/crow · M summon · P potion · I shield · F fall back · Q turn · R dash · T jump · G auto-run · Esc pause';
