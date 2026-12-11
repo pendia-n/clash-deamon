@@ -5,6 +5,7 @@ for(const setting of ['greece','fertile-crescent']){
  const title=setting==='greece'?'Clash Daemon: Greece':'Clash Daemon: Fertile Crescent';
  let html=readFileSync(`originals/${setting}.html`,'utf8');provenance[setting]=createHash('sha256').update(html).digest('hex');
  const match=html.match(/<script type="module">([\s\S]*?)<\/script>/);if(!match)throw Error('Missing original module');let code=match[1];
+ code=code.replace("Math.min(innerWidth, innerHeight) < 780 || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)","(matchMedia('(pointer:coarse)').matches && matchMedia('(hover:none)').matches) || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent)");
  code=`import {sound,startMusic,audioControls} from '/audio.js';\n`+code;
  code=code.replaceAll('life:36,t:0,atk:30','life:90,t:0,atk:30').replaceAll('life:32,t:0,atk:22','life:90,t:0,atk:22').replaceAll('life:30,t:0,atk:17','life:90,t:0,atk:17').replaceAll('life:45,t:0,atk:','life:72,t:0,atk:');
  // Display-only rename. Preserve original internal type keys and all range/stat values.
@@ -21,8 +22,9 @@ for(const setting of ['greece','fertile-crescent']){
  code=code.replace('shots.push({mesh, vel, life:1.4, dmg:k.userData.atk*0.45})',"shots.push({mesh, vel, life:1.4, dmg:k.userData.atk*0.45,credit:'helper'})");
  code=code.replaceAll('if(mo.userData.hp<=0)killMonster(mo);scene.remove(s.mesh)',"if(mo.userData.hp<=0)killMonster(mo,s.credit||'player');scene.remove(s.mesh)");
  code=code.replace("if(mode==='vs'){endVsMatch('TIME UP');return;}","if(mode==='vs'){endVsMatch('TIME UP');return;}\nclashRoundClear();");
+ code=code.replace('  if(transitioning){ren.render(scene,cam);return;}', '  if(clashPaused){ren.render(scene,cam);return;}\n  if(transitioning){ren.render(scene,cam);return;}');
  // Install wrappers before the first animation frame runs; the game code itself is unchanged.
- code+=`\nconst CLASH_SETTING=${JSON.stringify(setting)};\n`+readFileSync('scripts/game-bridge.js','utf8');
+ code+=`\nconst CLASH_SETTING=${JSON.stringify(setting)};\n`+readFileSync('scripts/game-bridge.js','utf8')+'\n'+readFileSync('scripts/desktop-controls.js','utf8');
  const label=setting==='greece'?'Greece':'Fertile Crescent';
  html=html.replace(match[0],'<script type="module" src="./game.js"></script>').replace('https://unpkg.com/three@0.170.0/build/three.module.js','/vendor/three.module.js');
  html=html.replace(/<title>.*?<\/title>/,`<title>${title}</title><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/game-shell.css">`);

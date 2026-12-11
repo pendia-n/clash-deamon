@@ -37,3 +37,6 @@ The server enforces identity, ownership, one active attempt per account, strict 
 ## Deployment dependencies
 
 Game Worker `clash-daemon` at `clash-daemon.balagan.live`, with service bindings to `balagan` (account handoff) and `balagan-game-wallet` (credits). The hub registers the `clash-daemon` audience, lists it third and documents its rewards on `/earn`. Wallet's `/clash-grant` is service-binding-only, validates grant keys and limits, and uses `INSERT OR IGNORE`.
+
+## Unified controls
+WASD move; J gun/spear; K arrow/axe; L lightning/crow; M myth/king; P potion; I shield; F fall back; Q quick turn; R dash; T jump; G toggles auto-run; Esc pauses/resumes. Hold J/K/L or left mouse for repeated attacks, subject to original cooldowns/ammunition. Legacy hotkeys are intercepted so they cannot trigger a second action. Navigation/status overlays hide during play and become available when paused.
