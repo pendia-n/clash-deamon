@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Clash Daemon: Greece</title><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/game-shell.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#2a4a28;font-family:system-ui,sans-serif;touch-action:none}
+canvas{display:block;width:100%;height:100%}
+#ui{position:absolute;inset:0;pointer-events:none;color:#fff;z-index:10;font-size:11px}
+.panel{background:rgba(0,0,0,.82);padding:4px 8px;border-radius:6px}
+#top{position:absolute;top:4px;left:4px;right:4px;display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
+#hpBar{width:90px;height:7px;background:#2a1010;margin-top:2px;border-radius:3px;overflow:hidden}
+#hpFill{height:100%;background:linear-gradient(90deg,#c22,#e55);width:100%}
+#msg{position:absolute;top:11%;left:50%;transform:translateX(-50%);font-size:13px;font-weight:700;color:#ffd040;opacity:0;transition:opacity .2s;text-align:center;text-shadow:0 0 6px #a80;max-width:90%;z-index:20}
+#cross{position:absolute;top:50%;left:50%;width:14px;height:14px;transform:translate(-50%,-50%)}
+#cross:before,#cross:after{content:'';position:absolute;background:rgba(180,255,180,.95)}
+#cross:before{width:2px;height:100%;left:50%;transform:translateX(-50%)}
+#cross:after{height:2px;width:100%;top:50%;transform:translateY(-50%)}
+#threatIcon{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);opacity:0;z-index:15;font-size:34px;filter:drop-shadow(0 0 6px #f00)}
+#jl{position:absolute;bottom:18px;left:14px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.2);pointer-events:auto;display:none}
+.st{position:absolute;width:46px;height:46px;border-radius:50%;background:rgba(150,220,150,.55);border:2px solid rgba(190,255,190,.75);top:50%;left:50%;transform:translate(-50%,-50%)}
+#dashBtn,#jumpBtn,#quickBtn,#fallBtn{position:absolute;pointer-events:auto;width:48px;height:48px;border-radius:50%;background:rgba(25,65,45,.93);border:2px solid #6a9;color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1}
+#dashBtn{bottom:145px;left:14px}#jumpBtn{bottom:145px;left:70px}
+#quickBtn{bottom:18px;left:135px}#fallBtn{bottom:75px;left:135px}
+#autoBtn{position:absolute;bottom:200px;left:14px;padding:7px 10px;border-radius:6px;background:rgba(30,70,30,.92);border:2px solid #6a6;pointer-events:auto;color:#fff;font-size:10px}
+#atkBar{position:absolute;bottom:20px;right:12px;display:flex;flex-direction:column;gap:10px;pointer-events:auto}
+.atkBtn{width:56px;height:56px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+#btnGun{background:rgba(30,50,110,.93);border-color:#6af}
+#btnBow{background:rgba(70,50,20,.93);border-color:#ca6}
+#btnThunder{background:rgba(30,70,130,.93);border-color:#8cf}
+#deliverBtn,#giftBtn,#mythBtn{position:absolute;padding:7px 10px;border-radius:6px;pointer-events:auto;color:#fff;font-size:10px;display:none}
+#deliverBtn{bottom:200px;right:12px;background:rgba(30,70,130,.92);border:2px solid #6af}
+#giftBtn{bottom:240px;right:12px;background:rgba(90,70,15,.92);border:2px solid #ca6}
+#mythBtn{bottom:240px;left:14px;background:rgba(70,15,90,.92);border:2px solid #a6f}
+#zoneWarn{position:absolute;bottom:280px;left:50%;transform:translateX(-50%);color:#f55;font-weight:700;opacity:0;font-size:12px}
+#minimap{position:absolute;top:70px;right:8px;width:120px;height:120px;background:#1a3a1a;border:2px solid #4a8a4a;border-radius:8px;overflow:hidden;pointer-events:auto;cursor:pointer}
+#minimap canvas{width:100%;height:100%}
+#mapModal{position:absolute;inset:0;background:rgba(0,0,0,.8);z-index:50;display:none;align-items:center;justify-content:center;pointer-events:auto}
+#mapModal .inner{width:min(92vw,360px);height:min(92vw,360px);background:#0a2a0a;border:3px solid #4a8a4a;border-radius:12px;position:relative}
+#mapModal canvas{width:100%;height:100%;border-radius:10px}
+#mapClose{position:absolute;top:8px;right:12px;color:#fff;font-size:22px;z-index:5}
+#start,#winScreen,#mythSelect,#vsResult{position:absolute;inset:0;background:rgba(8,18,12,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#d0f0d0;z-index:100;pointer-events:auto;text-align:center;padding:14px;overflow-y:auto}
+#start h1,#winScreen h1,#vsResult h1{font-size:22px;color:#8e8;margin-bottom:8px}
+#start button,.menuBtn{margin:6px;padding:12px 22px;font-size:14px;font-weight:700;background:#1a3a24;border:2px solid #4a8a54;color:#e0ffe0;border-radius:10px;cursor:pointer}
+.menuBtn.alt{background:#1a2a3a;border-color:#4a6a8a}
+#ammo{position:absolute;top:42px;left:4px}
+#levelLabel{position:absolute;top:42px;right:135px}
+#failInfo{position:absolute;top:66px;left:4px}
+#scoreInfo{position:absolute;top:90px;left:4px;display:none}
+#desktopHint{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;opacity:.55;display:none}
+.mythChoice{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap;justify-content:center}
+.mythChoice button{width:110px;height:90px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#vsBoard{text-align:left;max-width:320px;width:100%;margin:10px 0;font-size:13px}
+#vsBoard .row{display:flex;justify-content:space-between;padding:4px 8px;border-radius:4px;margin:2px 0}
+#vsBoard .row.me{background:rgba(40,100,60,.5)}
+#vsBoard .row.win{background:rgba(80,60,20,.6)}
+</style>
+</head>
+<body>
+<div id="ui">
+  <div id="top">
+    <div class="panel">Kills:<span id="kills">0</span></div>
+    <div class="panel">Time <span id="timer">3:00</span></div>
+    <div class="panel">HP<div id="hpBar"><div id="hpFill"></div></div></div>
+  </div>
+  <div id="ammo" class="panel">🔫<span id="bullets">0</span> 🏹<span id="arrows">0</span> ⚡<span id="magic">0</span> 💊<span id="potions">0</span> 🛡<span id="shields">0</span></div>
+  <div id="levelLabel" class="panel">Lv.<span id="level">1</span></div>
+  <div id="failInfo" class="panel">NPC <span id="npcAlive">0</span>/<span id="npcTotal">0</span> · Dead <span id="npcDead">0</span>/<span id="npcFail">0</span></div>
+  <div id="scoreInfo" class="panel">Saved:<span id="saved">0</span> · Rank #<span id="rank">?</span></div>
+  <div id="cross"></div>
+  <div id="threatIcon"></div>
+  <div id="msg"></div>
+  <div id="zoneWarn">⚠ OUTSIDE SAFE ZONE</div>
+  <div id="minimap"><canvas id="mm" width="240" height="240"></canvas></div>
+  <div id="jl"><div class="st" id="sl"></div></div>
+  <div id="atkBar">
+    <div class="atkBtn" id="btnGun">🔫</div>
+    <div class="atkBtn" id="btnBow">🏹</div>
+    <div class="atkBtn" id="btnThunder">⚡</div>
+  </div>
+  <div id="dashBtn">DASH</div>
+  <div id="jumpBtn">JUMP</div>
+  <div id="quickBtn">TURN</div>
+  <div id="fallBtn">FALL</div>
+  <div id="autoBtn">AUTO RUN</div>
+  <div id="deliverBtn">GIVE POTION</div>
+  <div id="giftBtn">GIFT SHIELD</div>
+  <div id="mythBtn">SUMMON MYTH</div>
+  <div id="desktopHint">WASD/Arrows · Mouse look · G/B/L · Q Turn · F Fall · J Jump · R Dash · P Potion · M Myth</div>
+</div>
+<div id="mapModal"><div class="inner"><span id="mapClose">✕</span><canvas id="mmBig" width="360" height="360"></canvas></div></div>
+
+<div id="start">
+  <h1>Clash Daemon: Greece</h1>
+  <p style="opacity:.9;max-width:400px;font-size:12px;line-height:1.5;margin:8px 0;text-align:left">
+    Solo: 3-min rounds, levels 1–100, checkpoint every 10.<br>
+    Vs Machine: 10-min single match, 7 terrains (you + 6 AI), most NPCs saved + kills wins.
+  </p>
+  <button class="menuBtn" id="goSolo">SOLO MODE</button>
+  <button class="menuBtn alt" id="goVs">VS MACHINE (10 MIN)</button>
+</div>
+
+
+
+<div id="winScreen" style="display:none">
+  <h1>🏆 YOU CLEARED LEVEL 100</h1>
+  <p id="winDesc" style="margin:10px 0;font-size:13px">True survivor.</p>
+  <button class="menuBtn" id="winRestart">PLAY AGAIN</button>
+  <button class="menuBtn alt" id="winQuit">QUIT</button>
+</div>
+
+<div id="vsResult" style="display:none">
+  <h1 id="vsTitle">MATCH OVER</h1>
+  <div id="vsBoard"></div>
+  <button class="menuBtn" id="vsAgain">PLAY AGAIN</button>
+  <button class="menuBtn alt" id="vsQuit">QUIT</button>
+</div>
+
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
