@@ -17,3 +17,25 @@ const desiredMode=new URLSearchParams(location.search).get('mode');if(desiredMod
 
 const clashOriginalVsEnd=endVsMatch;endVsMatch=function(reason){clashQueue=clashQueue.then(()=>clashClose('completed'));return clashOriginalVsEnd(reason)};
 async function clashQuit(){clashSetPaused(true);const button=document.getElementById('clash-quit');button.disabled=true;button.textContent='Quitting…';await clashQueue.catch(()=>{});const id=clashRun||clashVisit;if(id){try{await clashRequest('end',{id,reason:'quit'})}catch{button.disabled=false;button.textContent='Retry quit · connection interrupted';return}}clashRun=clashVisit=null;started=false;location.assign('/');}
+
+import '/live.js'
+let humanMatch
+if(new URLSearchParams(location.search).get('mode')==='hvh'){
+ document.getElementById('start').style.display='none'
+ clashIdentity.finally(()=>{
+  humanMatch=window.joinLive({
+   world:CLASH_SETTING,bot:location.pathname+'?mode=hvm',
+   start({seed}){
+    started=true;transitioning=false;clashPaused=false;startMusic()
+    // Identical opening spawn rolls, then each player's own decisions drive the arena.
+    const original=Math.random
+    Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+    try{originalVersus();AI_PLAYERS.length=0}finally{Math.random=original}
+    started=true
+   },
+   snapshot:()=>({saved:npcs.filter(n=>n.userData.alive).length,kills:clashPlayerKills,hp:P.hp}),
+   stop(){started=false;document.exitPointerLock?.()}
+  })
+ })
+ endVsMatch=function(){humanMatch?.finish()}
+}

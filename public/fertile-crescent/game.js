@@ -835,7 +835,7 @@ function loop(){
   if(clashPaused){ren.render(scene,cam);return;}
   if(transitioning){ren.render(scene,cam);return;}
 
-  matchTime-=dt;
+  matchTime=humanMatch?humanMatch.time():matchTime-dt;
   if(matchTime<=0){
     if(mode==='vs'){endVsMatch('TIME UP');return;}
 clashRoundClear();
@@ -1339,12 +1339,34 @@ const desiredMode=new URLSearchParams(location.search).get('mode');if(desiredMod
 const clashOriginalVsEnd=endVsMatch;endVsMatch=function(reason){clashQueue=clashQueue.then(()=>clashClose('completed'));return clashOriginalVsEnd(reason)};
 async function clashQuit(){clashSetPaused(true);const button=document.getElementById('clash-quit');button.disabled=true;button.textContent='Quitting…';await clashQueue.catch(()=>{});const id=clashRun||clashVisit;if(id){try{await clashRequest('end',{id,reason:'quit'})}catch{button.disabled=false;button.textContent='Retry quit · connection interrupted';return}}clashRun=clashVisit=null;started=false;location.assign('/');}
 
+import '/live.js'
+let humanMatch
+if(new URLSearchParams(location.search).get('mode')==='hvh'){
+ document.getElementById('start').style.display='none'
+ clashIdentity.finally(()=>{
+  humanMatch=window.joinLive({
+   world:CLASH_SETTING,bot:location.pathname+'?mode=hvm',
+   start({seed}){
+    started=true;transitioning=false;clashPaused=false;startMusic()
+    // Identical opening spawn rolls, then each player's own decisions drive the arena.
+    const original=Math.random
+    Math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
+    try{originalVersus();AI_PLAYERS.length=0}finally{Math.random=original}
+    started=true
+   },
+   snapshot:()=>({saved:npcs.filter(n=>n.userData.alive).length,kills:clashPlayerKills,hp:P.hp}),
+   stop(){started=false;document.exitPointerLock?.()}
+  })
+ })
+ endVsMatch=function(){humanMatch?.finish()}
+}
+
 // One keyboard map for both original engines; capture prevents legacy key conflicts.
 let clashPaused=false,clashFireTimer=null,clashHeldWeapon=null;
 const clashPausePanel=document.createElement('section');clashPausePanel.id='clash-pause';clashPausePanel.hidden=true;clashPausePanel.innerHTML='<div><h2>Paused</h2><p>J · Gun / Spear &nbsp; K · Arrow / Axe &nbsp; L · Lightning / Crow<br>M · Myth / King &nbsp; WASD · Move<br>P · Potion &nbsp; I · Shield &nbsp; F · Fall back &nbsp; Q · Quick turn<br>R · Dash &nbsp; T · Jump &nbsp; G · Auto-run on/off</p><button id="clash-resume">Resume · Esc</button><button id="clash-quit">Back to Clash Daemon main page</button></div>';document.body.append(clashPausePanel);
 function clashStopFire(){clearInterval(clashFireTimer);clashFireTimer=null;clashHeldWeapon=null;}
 function clashResetInput(){clashStopFire();for(const key of Object.keys(keys))keys[key]=false;move.x=move.y=0;}
-function clashSetPaused(value){if(!started)return;clashPaused=value;if(typeof paused!=='undefined')paused=value;clashPausePanel.hidden=!value;clashResetInput();if(value)document.exitPointerLock?.();}
+function clashSetPaused(value){if(humanMatch){if(value&&confirm("Leave this live match? The clock keeps running."))location.assign("/");return}if(!started)return;clashPaused=value;if(typeof paused!=='undefined')paused=value;clashPausePanel.hidden=!value;clashResetInput();if(value)document.exitPointerLock?.();}
 document.querySelector('#clash-quit').onclick=clashQuit;
 document.querySelector('#clash-resume').onclick=()=>clashSetPaused(false);
 let clashPauseButton=document.getElementById('pauseBtn');if(!clashPauseButton){clashPauseButton=document.createElement('button');clashPauseButton.id='pauseBtn';clashPauseButton.textContent='Pause · Esc';document.body.append(clashPauseButton)}clashPauseButton.onclick=()=>clashSetPaused(!clashPaused);
