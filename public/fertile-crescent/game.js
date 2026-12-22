@@ -776,7 +776,7 @@ function startVsMode(){
   for(let i=0;i<12;i++)spawnPickup('spear',(Math.random()-0.5)*80,(Math.random()-0.5)*80);
   for(let i=0;i<15;i++)spawnPickup('food',(Math.random()-0.5)*75,(Math.random()-0.5)*75);
   AI_PLAYERS.length=0;['Alpha','Beta','Gamma','Delta','Echo','Foxtrot'].forEach((n,i)=>AI_PLAYERS.push({id:i,name:n,kills:0,saved:50,dead:0,alive:true,fail:20}));
-  updateNPCUI(50,0);rebuildZoneVisual();showMsg('VS MACHINE · 10 MIN · 50 NPCs');
+  updateNPCUI(50,0);rebuildZoneVisual();showMsg((humanMatch?'QUICK MATCH':'VS MACHINE')+' · 10 MIN · 50 NPCs');
 }
 function endVsMatch(reason){
   started=false;transitioning=false;

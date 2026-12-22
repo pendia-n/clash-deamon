@@ -607,7 +607,7 @@ function startVsMode(){
     AI_PLAYERS.push({id:i,name:names[i],kills:0,saved:50,dead:0,alive:true,fail:20,timeToTop:9999});
   }
   updateNPCUI(50,0);rebuildZoneVisual();
-  showMsg('VS MACHINE · 10 MIN · 50 NPCs · Fail at 20');
+  showMsg((humanMatch?'QUICK MATCH':'VS MACHINE')+' · 10 MIN · 50 NPCs · Fail at 20');
 }
 
 function endVsMatch(reason){
@@ -729,7 +729,7 @@ clashRoundClear();
     if(Math.hypot(n.position.x-P.x,n.position.z-P.z)<3.4)nearNPC=n;
   });
   dead=NPC_COUNT-alive;updateNPCUI(alive,dead);
-  if(mode==='vs'){document.getElementById('saved').textContent=alive;document.getElementById('rank').textContent='?';}
+  if(mode==='vs'){document.getElementById('saved').textContent=alive;if(!humanMatch)document.getElementById('rank').textContent='—';}
   document.getElementById('deliverBtn').style.display=(nearNPC&&P.potions>0)?'block':'none';
   document.getElementById('giftBtn').style.display=(nearNPC&&P.shields>0)?'block':'none';
   if(dead>=NPC_FAIL)playerDie('TOO MANY NPC DEAD');
