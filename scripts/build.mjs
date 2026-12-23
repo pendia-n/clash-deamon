@@ -31,7 +31,7 @@ code+=`\nconst CLASH_SETTING=${JSON.stringify(setting)};\n`+readFileSync('script
  html=html.replace(/<title>.*?<\/title>/,`<title>${title}</title><link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="stylesheet" href="/game-shell.css">`);
  html=html.replaceAll('HYDRA BATTLE',title).replaceAll('MORTAL CLASH DAEMON',title).replaceAll('Hydra Battle',title).replaceAll('MortalClashDaemon',title).replaceAll('Godzilla','Fazilla');
  code=code.replace("document.getElementById('rank').textContent='?';","if(!humanMatch)document.getElementById('rank').textContent='—';")
- code=code.replaceAll("showMsg('VS MACHINE ·","showMsg((humanMatch?'QUICK MATCH':'VS MACHINE')+' ·")
+ code=code.replaceAll("showMsg('VS MACHINE ·","showMsg((humanMatch?'MULTIPLAYER':'VS MACHINE')+' ·")
  mkdirSync(`public/${setting}`,{recursive:true});writeFileSync(`public/${setting}/index.html`,html);code+='\n'+readFileSync('scripts/dressing.js','utf8');writeFileSync(`public/${setting}/game.js`,code);
 }
 copyFileSync('node_modules/three/build/three.module.js','public/vendor/three.module.js');

@@ -7,4 +7,4 @@ The Worker supports `/auth/restore`, a proof-bound silent hub authorization chec
 Regression tests cover existing-session bypass, silent guest restoration and explicit proof-bound sign-in. Production checks exercise anonymous redirect chains; authenticated behavior is covered with isolated fixtures rather than real account credentials.
 
 ## Match preferences
-Quick Match searches for two seconds and permits CPU fill. Humans only has a separate queue with a 30-second limit. Leaving forfeits the seat. No official standings or rewards apply to live games. Graphics resolution preferences and recent results stay on this device.
+Multiplayer groups players for up to two seconds and fills open seats with labelled bots. Leaving forfeits the seat. No official standings or rewards apply to live games. Graphics resolution preferences and recent results stay on this device.

@@ -44,4 +44,4 @@ WASD move; J gun/spear; K arrow/axe; L lightning/crow; M myth/king; P potion; I 
 Current competition rows show no projected prize. Awarded tokens appear only after settlement and successful wallet credit. Escape offers Resume or Back to Clash Daemon main page; leaving records a quit and closes the authenticated session. Guest solo/HVM play creates no account achievement or token records.
 
 ## Quick Match
-Each live group gets a dedicated room. After two seconds, a lone arrival competes against three labelled CPU score simulations. Each human protects their own civilians. Survivor count, kills and health break ties among finishers. No wallet or ranked results.
+Each live group gets a dedicated room. After two seconds, bots complete the seven-player roster. Each human protects their own civilians. Survivor count, kills and health break ties among finishers. No wallet or ranked results.

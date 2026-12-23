@@ -607,7 +607,7 @@ function startVsMode(){
     AI_PLAYERS.push({id:i,name:names[i],kills:0,saved:50,dead:0,alive:true,fail:20,timeToTop:9999});
   }
   updateNPCUI(50,0);rebuildZoneVisual();
-  showMsg((humanMatch?'QUICK MATCH':'VS MACHINE')+' · 10 MIN · 50 NPCs · Fail at 20');
+  showMsg((humanMatch?'MULTIPLAYER':'VS MACHINE')+' · 10 MIN · 50 NPCs · Fail at 20');
 }
 
 function endVsMatch(reason){
