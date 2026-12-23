@@ -874,7 +874,7 @@ window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.upda
 
 const CLASH_SETTING="greece";
 import {createAccountSession} from '/session.mjs';
-let clashPlayerKills=0,clashRun=null,clashNext=null,clashQueue=Promise.resolve(),clashUser=null,clashVisit=null;
+let soloStartLevel=1,clashPlayerKills=0,clashRun=null,clashNext=null,clashQueue=Promise.resolve(),clashUser=null,clashVisit=null;
 const status=document.createElement('span');status.id='clash-status';status.textContent='Guest play · sign in for ranking and tokens';
 const nav=document.createElement('nav');nav.id='clash-nav';nav.innerHTML='<a href="/">← Settings</a><a href="/rankings/">Solo ranking</a><a href="https://balagan.live/">Balagan ↗</a><a id="clash-signin">Sign in</a>';document.body.append(nav,status);document.querySelector('#clash-signin').href='/auth/start?next='+encodeURIComponent(location.pathname);audioControls();if(CLASH_SETTING==='fertile-crescent')startBGM=()=>startMusic();
 const clashAccount=createAccountSession({mayRestore:()=>!started,onUser(user){clashUser=user;const link=document.querySelector('#clash-signin');link.textContent=user?user.username:'Sign in';link.href=user?'https://balagan.live/account':'/auth/start?next='+encodeURIComponent(location.pathname+location.search);if(!started)status.textContent=user?'Signed in · Solo ranking and rewards enabled':'Guest play · sign in for ranking and tokens';}});
@@ -883,7 +883,7 @@ async function clashRequest(action,body){let error;for(let i=0;i<3;i++){try{cons
 function clashRoundClear(){const id=clashRun;if(!id)return;const data={id,level,spawned:NPC_COUNT,survived:npcs.filter(n=>n.userData.alive).length,kills:clashPlayerKills};clashNext=level+1;clashQueue=clashQueue.then(async()=>{try{const d=await clashRequest('clear',data);status.textContent=d.reward?`${d.cleared} consecutive clears · ${d.reward} tokens ${d.pending?'pending; retry from ranking page':'credited'}`:`${d.cleared} consecutive rounds recorded · Solo ranking updated`}catch(e){status.textContent='Ranking/reward not recorded: '+e.message;clashRun=null}})}
 function clashClose(reason='quit'){const id=clashRun||clashVisit;clashVisit=null;clashRun=null;clashNext=null;if(id)clashQueue=clashQueue.then(()=>clashRequest('end',{id,reason})).catch(()=>{});}
 const originalSolo=startSoloLevel;
-startSoloLevel=function(lv){startMusic();if(clashRun&&clashNext===lv){clashPlayerKills=0;originalSolo(lv);return}clashClose();started=false;status.textContent='Opening free solo game…';clashQueue=clashQueue.then(async()=>{try{await clashIdentity;if(!clashUser){const e=new Error('Guest play');e.status=401;throw e}const d=await clashRequest('start',{setting:CLASH_SETTING,level:lv});clashRun=d.id;status.textContent='Ranked solo · 5 tokens per 50 consecutive clears'}catch(e){status.textContent=e.status===401?'Guest solo · sign in before starting to earn and rank':'Guest solo · '+e.message}clashPlayerKills=0;clashNext=lv;originalSolo(lv);started=true;});};
+startSoloLevel=function(lv){startMusic();if(clashRun&&clashNext===lv){clashPlayerKills=0;originalSolo(lv);return}clashClose();started=false;status.textContent='Opening free solo game…';clashQueue=clashQueue.then(async()=>{try{await clashIdentity;if(!clashUser){const e=new Error('Guest play');e.status=401;throw e}const d=await clashRequest('start',{setting:CLASH_SETTING,level:lv});clashRun=d.id;status.textContent='Ranked solo · 5 tokens per 50 consecutive clears'}catch(e){status.textContent=e.status===401?'Guest solo · sign in before starting to earn and rank':'Guest solo · '+e.message}clashPlayerKills=0;clashNext=lv;soloStartLevel=lv;originalSolo(lv);started=true;});};
 const originalDeath=playerDie;playerDie=function(reason){if(mode==='solo')clashClose('death');return originalDeath(reason)};
 const originalVersus=startVsMode;startVsMode=function(){clashClose();startMusic();status.textContent='Free HVM · original simulated opponent standings · no solo ranking';clashQueue=clashQueue.then(async()=>{await clashIdentity;if(clashUser){try{const d=await clashRequest('visit',{setting:CLASH_SETTING});clashVisit=d.id}catch{}}});return originalVersus()};
 const originalShoot=shoot;shoot=function(){const before=P.cd;originalShoot();if(P.cd>before)sound((CLASH_SETTING==='greece'?['gun','arrow','lightning']:['spear','axe','crow'])[P.weapon]);};
@@ -1220,6 +1220,7 @@ function reportRun(){
   link.textContent='Guest result · Sign in before your next solo run to rank and earn'
   line.append(link)
  }
+ if(clashUser&&level===soloStartLevel)line.append(document.createElement('br'),'No rounds cleared this run. Clear one solo round to enter the ranking.')
  panel.append(line)
 }
 if(!humanMatch){const finishSolo=playerDie;playerDie=function(reason){finishSolo(reason);if(mode!=='vs')reportRun()}}

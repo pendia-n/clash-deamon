@@ -282,6 +282,7 @@ function reportRun(){
   link.textContent='Guest result · Sign in before your next solo run to rank and earn'
   line.append(link)
  }
+ if(clashUser&&level===soloStartLevel)line.append(document.createElement('br'),'No rounds cleared this run. Clear one solo round to enter the ranking.')
  panel.append(line)
 }
 if(!humanMatch){const finishSolo=playerDie;playerDie=function(reason){finishSolo(reason);if(mode!=='vs')reportRun()}}
