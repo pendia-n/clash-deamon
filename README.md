@@ -44,4 +44,8 @@ WASD move; J gun/spear; K arrow/axe; L lightning/crow; M myth/king; P potion; I 
 Current competition rows show no projected prize. Awarded tokens appear only after settlement and successful wallet credit. Escape offers Resume or Back to Clash Daemon main page; leaving records a quit and closes the authenticated session. Guest solo/HVM play creates no account achievement or token records.
 
 ## Quick Match
-Each live group gets a dedicated room. After two seconds, bots complete the seven-player roster. Each human protects their own civilians. Survivor count, kills and health break ties among finishers. No wallet or ranked results.
+Each live group gets a dedicated room. After two seconds, bots complete the seven-player roster. Each human protects their own civilians. Survivor count, kills and health break ties among finishers. No solo ranking points.
+
+## Multiplayer settlement
+
+First place can earn 3 tokens for up to 2 wins a day. At least two distinct signed-in players must actively compete. One paid win per pair per game each day. The four games share a 10-token daily limit, resetting at 00:05 UTC+3. The last prize may be smaller. No prize passes down if a guest or bot wins. Each qualifying participant needs 15 seconds of regular reports and at least three distinct progress samples. Only the server sends settlement requests, with a match ID for safe retries. Standings rely on validated client reports, not a fully server-simulated game.
